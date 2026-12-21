@@ -3,6 +3,30 @@
 These rules come from real review rounds on short product videos. Each one exists because a draft was rejected
 without it. Check all of them before showing a video.
 
+## 0. Standing rejections (read first; the user has repeated each of these)
+- **Captions are plain**: white Inter 700 (~50 px at 1080), a light shadow only. No serif display face, no colour on the
+  newest word (no yellow), no thick stroke, no box, no dark band behind them (a band reads as a render glitch), no
+  animation beyond the word appearing. Same height in every video of a series: copy the caption component and Y from the
+  last approved composition; never re-pick per video.
+- **Never "AI-looking"**: no dark-green/neon gradient worlds, generic terminal/SQL animations, stat cards in a decorative
+  font, poetic titles. Real logos, real photos of named people, real product screenshots (logged in, in the Chrome tool),
+  shown raw — no rounded corners, card shadow or entrance animation; hard cuts. When a video names someone or something,
+  its real image appears on the word. Open the previous approved videos first and match their quality bar.
+- **Title/hook text only in the opening** (frame 0 to the end of the hook), never re-stamped on every scene.
+- **Posted files are 4K** (`render_final.sh … 9x16 5 2` → 2160×3840). 1080p is the preview. Verify with `ffprobe`.
+- **No music unless asked**; when asked, a bed that is barely audible (≈ −28 to −30 dB under the voice, measured).
+  If the user says "lower", drop ≥ 6 dB at once.
+- **Safe zone applies to images, prints and diagrams too**, not only text: nothing touches the edges or the right-hand
+  like/share column; scale down ~12 % instead of letting it bleed. Pixel-check the final frames.
+- **Density**: 2–4 elements per beat and real video clips, not one still at a time; get speed from the picture, not from
+  changing the user's script.
+- **Facts**: verify every claim, number, date and attribution in a primary source before scripting; show the table.
+- **"Done" means checked**: frames at each cut and each spoken name, ffprobe, LUFS, safe-zone pixels, no stray boxes, every
+  element the user asked for present. State what you verified. Subagents run `hyperframes check` / `render.py --test`
+  before handing back.
+- Ship the **post caption** (with @tags of who is named) with every video, `open -R` the file, and never post or activate
+  an automation without an explicit go.
+
 ## 1. Story before visuals
 - Write the plot so a stranger could retell it in **one sentence**. If you can't, don't animate yet.
 - The first ~3 s must state **what is at stake and why** (where we are, what the thing is, what the risk/payoff is).
@@ -169,15 +193,14 @@ outside the frame.
 
 ## 6. Sound
 - Every SFX is tied to a visual event (cut, land, tap, stamp, count). Bed = light groove under the visuals.
-- Loudness normalized to −14.5 LUFS (encode.sh does it).
+- Loudness normalized to −14.5 LUFS (encode.sh does it). Music: none unless asked, then a barely audible bed (§0).
 
 ## 7. Narration
 **Writing for TTS (any engine)** — most "robotic" narration is a writing problem: conversational lines, questions,
 short punchy sentence after a long one, numbers and acronyms spelled the way they're spoken. **No "..." or commas in
 the middle of a sentence** ("Essa sala inteira, .., era um computador" was rejected — it must flow in one breath);
 pauses only BETWEEN sentences; emphasis with CAPS on one word.
-**Captions follow the speech**: each word appears at its spoken timestamp (unspoken words invisible), newest word in
-accent; headlines that repeat the VO build word by word the same way (template `Captions()` + word timings).
+**Captions follow the speech**: each word appears at its spoken timestamp (unspoken words invisible); style per §0 (plain white, no accent colour on the newest word); headlines that repeat the VO build word by word the same way (template `Captions()` + word timings).
 
 **ElevenLabs (preferred when the user has a key)** — `scripts/el_tts.py`, key in `$ELEVENLABS_API_KEY` or
 `~/.config/elevenlabs/api_key`. Approved recipe: `eleven_v3`, stability 0.3, similarity 0.8, seed 7 (`--pvc-as-ivc`
@@ -212,9 +235,8 @@ every word index stays valid, hide it from the captions, shorten DUR.
   keep the script's punctuation; the last word stays readable ≥ ~0.3 s; a chunk leaves when the next spoken word
   starts — it never lingers over the next shot.
 - Preload every font weight before `window.ready` — a weight first used mid-video loads late and re-flows the text.
-- Caption plate = soft rounded backing behind the words only, never a full-width dark bar.
-- Series style that replaced the plate (Gabriel's reels): white Inter 900, 7 px black stroke (`-webkit-text-stroke` +
-  `paint-order: stroke fill`), soft shadow, no box, no colour change on the newest word. Chunks of up to 6 words /
+- No backing plate or band at all (§0). If the background is light, make the text dark or change the scene background.
+- Series style (Gabriel's reels, current): white Inter 700 ~50 px, light shadow, no stroke, no box, no colour change on the newest word. Chunks of up to 6 words /
   30 chars; the last word of a chunk never shows < 0.3 s (the next chunk waits ≤ 0.18 s) — `qc_captions.py` must
   report no SHORT HOLD; a few LATE ≤ 0.18 s are the accepted price.
 

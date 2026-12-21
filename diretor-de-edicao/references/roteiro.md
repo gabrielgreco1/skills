@@ -4,7 +4,7 @@ Como escrever e revisar roteiro. Confira sempre contra `retencao.md`.
 Antes de escrever.
 
 1. Mapeie o assunto inteiro: liste todas as formas, tipos ou etapas que existem, agrupadas por finalidade, e conte. Vídeo técnico tem que ser completo; quem é da área percebe o que faltou.
-2. Busque as referências (`referencias.md`): fonte de fora pra cada grupo, prints, e como os vídeos que estouraram contam o tema.
+2. Busque as referências (`referencias.md`): fonte de fora pra cada grupo, prints, e como os vídeos que estouraram contam o tema. Cada fato, número, data e atribuição ("quem causou o quê") entra numa tabela afirmação · fonte primária · data, mostrada antes de montar; o que a fonte não sustenta sai, e a data do estudo vai na fala.
 3. Ache a prova da própria pessoa: algo que ela fez, mediu ou usa. Entra como exemplo numa frase, no ponto em que ilustra a técnica; nunca vira o assunto nem a abertura, mesmo que ela tenha citado o projeto no pedido.
 4. Decida o tamanho com conta: itens × 5–8 s + gancho + CTA. Até ~2:45 cabe um vídeo só em formato de mapa; se não cabe sem atropelar, divida por finalidade em parte 1 e parte 2. Leve a decisão pronta com o roteiro.
 
@@ -19,6 +19,8 @@ A autorrevisão (antes de mostrar qualquer versão, sempre).
 6. Gancho já gravado fica como foi gravado; se ele é um anúncio ("Hoje eu vou te contar…"), a compensação é a primeira fala já entregar.
 7. O CTA é a última fala ou fica no último terço, depois do payoff.
 8. A tabela está inteira, com a duração estimada.
+9. Cada afirmação puxa a seguinte, e a pergunta que o vídeo levanta é respondida; o assunto não fica vago. Ao ajustar um ponto, mude só ele.
+10. Todo trecho tem take gravado (confira o inventário); se não tem, sai ou é anotado como regravação.
 
 
 O formato.

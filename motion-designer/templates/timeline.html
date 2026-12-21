@@ -122,7 +122,7 @@ const LY=LAYOUT[AR] || LAYOUT[Object.keys(SIZES).sort((a,b)=>Math.abs(SIZES[a][0
 // ================================================================= CAPTIONS — follow the speech, word by word
 // WORDS = [{w:'Essa', s:0.12, e:0.31}, ...] from the TTS word timings (el_tts.py words.json / edge-tts WordBoundary).
 // Rules learned the hard way (craft.md §7):
-//  · a word is INVISIBLE until spoken, then pops in place; newest word in accent; one line, 2–4 words per chunk
+//  · a word is INVISIBLE until spoken, then appears in place (plain=false: pops, newest word in accent, plate); one line, 2–4 words per chunk
 //  · a chunk's layout is STATIC: all its words are laid out from the start (unspoken ones at opacity 0) — never add/remove
 //    words or re-centre while it's on screen (rebuilding made words jump sideways and ghost)
 //  · chunks never cross a sentence end (. ? !), never split a spoken number ("noventa e oito"), and the last word stays
@@ -131,14 +131,14 @@ const LY=LAYOUT[AR] || LAYOUT[Object.keys(SIZES).sort((a,b)=>Math.abs(SIZES[a][0
 //  · words a headline prints at the same time go in `hide` (a Set of word indexes), decided ONCE, not per frame
 // Verify with scripts/qc_captions.py (position stability at 60 fps, hold time, visibility on the spoken word).
 const NUMW=/^(zero|um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|quatorze|catorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem|cento|duzentos|trezentos|quatrocentos|quinhentos|seiscentos|setecentos|oitocentos|novecentos|mil|milh[aã]o|milh[oõ]es|bilh[aã]o|bilh[oõ]es|e|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|thousand|million|billion|and|\d[\d.,]*%?)$/i;
-function Captions(parent,WORDS,{max=4,maxChars=24,fs=tall0()?60:48,hold=.4,hide=new Set()}={}){
+function Captions(parent,WORDS,{max=4,maxChars=24,fs=tall0()?60:48,hold=.4,hide=new Set(),plain=true}={}){   // plain (default, craft.md §0): white 700, light shadow, no plate, no accent colour, fade only
   window.WORDS=WORDS;   // exposed for qc_captions.py
   // soft rounded plate hugging the visible words (never a full-width bar) — keeps captions readable over any picture
   const plate=div(parent,'el','border-radius:22px;background:rgba(5,8,23,.62);backdrop-filter:blur(6px);box-shadow:0 8px 30px rgba(0,0,0,.25);opacity:0');plate.dataset.nocheck=1;
   const box=div(parent,'el','',null);box.dataset.role='caption';
   Object.assign(box.style,{left:ZONES.CAP.x+'px',top:ZONES.CAP.y+'px',width:ZONES.CAP.w+'px',height:ZONES.CAP.h+'px',display:'flex',
-    alignItems:'center',justifyContent:'center',flexWrap:'nowrap',gap:'0 .28em',textAlign:'center',fontWeight:800,fontSize:fs+'px',
-    lineHeight:1.1,color:'#fff',textShadow:'0 2px 10px rgba(0,0,0,.35)',whiteSpace:'nowrap'});   // white on the plate; newest word in accent
+    alignItems:'center',justifyContent:'center',flexWrap:'nowrap',gap:'0 .28em',textAlign:'center',fontWeight:plain?700:800,fontSize:fs+'px',
+    lineHeight:1.1,color:'#fff',textShadow:plain?'0 2px 8px rgba(0,0,0,.28)':'0 2px 10px rgba(0,0,0,.35)',whiteSpace:'nowrap'});   // white on the plate; newest word in accent
   const idx=WORDS.map((w,i)=>i).filter(i=>!hide.has(i)), clean=w=>w.replace(/[^\p{L}\p{N}%]/gu,'');
   const inNumber=(a,b)=>NUMW.test(clean(WORDS[a].w))&&NUMW.test(clean(WORDS[b].w))&&!/[.?!,:]$/.test(WORDS[a].w)&&b===a+1;
   // chunking = per sentence, dynamic programming over break points (cost: too long, too many words, a break where the
@@ -167,10 +167,10 @@ function Captions(parent,WORDS,{max=4,maxChars=24,fs=tall0()?60:48,hold=.4,hide=
     if(k<0){plate.style.opacity=0;return;}const [,end]=win[k],fo=1-seg(t,end-.06,end);
     chunks[k].forEach((i,j)=>{const w=WORDS[i],sp=els[k][j],p=E.oB(seg(t,w.s-.02,w.s+.18)),on=t>=w.s-.02;
       const nxt=chunks[k][j+1],newest=on&&(nxt==null||t<WORDS[nxt].s-.02);
-      sp.style.color=newest?'var(--accent)':'#fff';sp.style.opacity=on?clamp(p*2.4)*fo:0;
-      sp.style.transform=`translateY(${(1-p)*14}px) scale(${.9+.1*p})`;});
+      sp.style.color=(newest&&!plain)?'var(--accent)':'#fff';sp.style.opacity=on?clamp(p*2.4)*fo:0;
+      if(!plain)sp.style.transform=`translateY(${(1-p)*14}px) scale(${.9+.1*p})`;});
     const vis=els[k].filter(sp=>+sp.style.opacity>.02);
-    if(!vis.length){plate.style.opacity=0;return;}
+    if(plain||!vis.length){plate.style.opacity=0;return;}
     let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(const sp of vis){x0=Math.min(x0,box.offsetLeft+sp.offsetLeft);y0=Math.min(y0,box.offsetTop+sp.offsetTop);
       x1=Math.max(x1,box.offsetLeft+sp.offsetLeft+sp.offsetWidth);y1=Math.max(y1,box.offsetTop+sp.offsetTop+sp.offsetHeight);}
     const pad=parseFloat(box.style.fontSize)*.45;Object.assign(plate.style,{left:(x0-pad)+'px',top:(y0-pad*.45)+'px',width:(x1-x0+2*pad)+'px',height:(y1-y0+pad*.9)+'px',

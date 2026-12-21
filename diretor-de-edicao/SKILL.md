@@ -11,6 +11,7 @@ O que ler e quando (caminhos relativos à pasta desta skill, chame de `$SKILL`):
 
 | arquivo | quando |
 |---|---|
+| `references/preferencias.md` | **sempre, primeiro**, e de novo depois de qualquer compactação de contexto: o que a pessoa já reprovou mais de uma vez (legenda, começo, cortes, imagens, "cara de IA", música, 4K, zona segura, fatos, DM) |
 | `references/referencias.md` | sempre que o vídeo precisar de print, imagem, logo, vídeo de exemplo ou referência de estilo, e antes de qualquer roteiro técnico |
 | `references/roteiro.md` | antes de escrever ou mexer em qualquer fala |
 | `references/retencao.md` | antes de propor ideia, gancho ou estrutura, e ao revisar um vídeo |
@@ -23,6 +24,11 @@ O que ler e quando (caminhos relativos à pasta desta skill, chame de `$SKILL`):
 ## Passo 0 — Ferramentas
 
 Rode `bash $SKILL/scripts/check_env.sh`. Precisa de `ffmpeg`, Python 3 com `numpy`, e `mlx-whisper` (Apple Silicon) para transcrever com tempo por palavra; `yt-dlp` para baixar referências. Se faltar algo, mostre o comando de instalação e ofereça rodar. Para buscar referências você precisa de um navegador controlável: o Claude in Chrome (extensão) ou o navegador embutido do Claude Code / Playwright. Diga em uma linha qual vai usar.
+
+
+## Passo 0b — Memória do projeto
+
+Antes de perguntar qualquer coisa, leia `references/preferencias.md`, crie `<projeto>/preferencias.md` e abra o vídeo anterior aprovado da pessoa (composição + um quadro) pra herdar legenda, posição, tamanho de imagem e paleta. Toda correção nova entra nesse arquivo na hora. A pessoa não deveria repetir uma regra: se repetiu, a falha foi sua.
 
 
 ## Passo 1 — Intake (perguntas curtas, uma etapa por vez)
@@ -82,9 +88,11 @@ Com o roteiro aprovado, vá até o vídeo pronto. Só pare para o que a pessoa p
 - Ideia: roteiro + roteiro de gravação (`gravacao.md`) e para aí: a pessoa grava e volta.
 - Revisão: frames a cada 1 s nos primeiros 25 s, folha de contato do vídeo todo, transcrição; diagnóstico pelas regras de `retencao.md` e pelo checklist de `entrega.md`; lista numerada de ajustes com timestamp.
 
-Números, prints e telas são reais, de fonte que dá pra mostrar; o que não dá pra provar sai da fala.
+Números, prints e telas são reais, de fonte que dá pra mostrar; o que não dá pra provar sai da fala. Fato, data e atribuição se confirmam em fonte primária antes de montar (`preferencias.md`, "Roteiro e fatos"). Avisos de progresso: uma linha a cada ~10 min em edição longa; nada de ping vazio.
+
+Peça só o que bloqueia: se a pessoa não pode ajudar com uma etapa de navegador (login, chave), faça você pelo Chrome ou procure na máquina antes de pedir. Quando algo bloquear de verdade, tente outro caminho até achar um que funcione e só então reporte; nunca entregue o plano B como se fosse o final.
 
 
 ## Passo 4 — QC e entrega
 
-Assista ao que renderizou antes de mostrar: folha de contato, frames de 1 em 1 s de 8 a 25 s, `python3 $SKILL/scripts/qc_static.py <mp4>` (trechos de tela parada), transcrição do áudio final contra o roteiro, loudness e sincronia. Siga o checklist e a entrega de `entrega.md`: arquivo final + versão leve pra celular, aberto no Finder, legenda do post pronta pra colar, e o que não foi verificado.
+Rode a lista "Antes de dizer pronto" de `preferencias.md` e escreva na resposta o que conferiu. Assista ao que renderizou antes de mostrar: folha de contato, frames de 1 em 1 s de 8 a 25 s, `python3 $SKILL/scripts/qc_static.py <mp4>` (trechos de tela parada), transcrição do áudio final contra o roteiro, loudness e sincronia. Siga o checklist e a entrega de `entrega.md`: arquivo final + versão leve pra celular, aberto no Finder, legenda do post pronta pra colar, e o que não foi verificado.

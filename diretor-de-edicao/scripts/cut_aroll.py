@@ -11,7 +11,10 @@ Entrada: uma EDL em JSON, escrita depois de ler as transcrições do transcribe.
   "crop_y": 0.62,         # onde o crop vertical cai quando há zoom (0 = topo, 1 = base)
   "max_gap": 0.30,        # silêncio interno maior que isso é encurtado...
   "keep_gap": 0.14,       # ...para isso
-  "grade": "eq=saturation=1.12:contrast=1.04"
+  "grade": "eq=saturation=1.12:contrast=1.04",
+  "tight": false,         # true = corte seco: max_gap 0.22, keep_gap 0.08, lead_pad 0.03, tail_pad 0.03
+  "lead_pad": 0.06,       # folga antes da 1ª sílaba de cada trecho (s)
+  "tail_pad": 0.08        # folga depois da última sílaba (s). Corte seco no fim da palavra: 0.02–0.03
 }
 As bordas de cada trecho vêm da energia do áudio, não do Whisper (a transcrição corta números longos no meio):
 o trecho começa onde a voz começa e termina onde ela realmente para. Corte nunca na respiração.
@@ -54,13 +57,16 @@ def main():
     E = json.load(open(sys.argv[1])); T = os.path.expanduser(E['takes']); OUT = os.path.expanduser(E['out'])
     pin, cy = E.get('punch_in', 1.08), E.get('crop_y', .62); max_gap, keep = E.get('max_gap', .30), E.get('keep_gap', .14)
     grade = E.get('grade', 'eq=saturation=1.12:contrast=1.04')
+    tight = E.get('tight', False)
+    if tight: max_gap, keep = E.get('max_gap', .22), E.get('keep_gap', .08)
+    lead_pad, tail_pad = E.get('lead_pad', .03 if tight else .06), E.get('tail_pad', .03 if tight else .08)
     pieces = []
     for it in E['items']:
         take = it['take']; W = json.load(open(f'{T}/{take}.words.json')); v, dur = load_voiced(f'{T}/{take}.wav')
         for a, b in it['ranges']:
             s0 = W[a]['s'] if a else max(W[0]['s'], np.argmax(v) * HOP)
             lo = W[a - 1]['e'] + .02 if a else 0; hi = W[b + 1]['s'] - .02 if b + 1 < len(W) else 1e9
-            s, e = voiced_bounds(v, s0, W[b]['e'], lo, hi); s = max(lo, s - .06); e = min(dur, hi, e + .08)
+            s, e = voiced_bounds(v, s0, W[b]['e'], lo, hi); s = max(lo, s - lead_pad); e = min(dur, hi, e + tail_pad)
             cur, run = s, None
             for k in range(int(s / HOP), int(e / HOP)):
                 if not v[k]: run = k if run is None else run

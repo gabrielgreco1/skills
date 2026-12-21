@@ -189,3 +189,29 @@ Mantenha a proporção do quadro constante. Objeto e câmera usam a mesma curva.
 Combine poucas receitas em uma mesma cena. Declare qual é principal. Um zoom pode orientar para um clique; o clique pode liberar um fluxo; o fluxo produz uma mudança de quantidade. Se todas ocorrerem juntas sem um caminho de atenção, divida em etapas.
 
 Antes de implementar uma combinação, escreva uma tabela com tempo, entidade, propriedade e significado. Depois capture as sobreposições de eventos. É nessa fronteira que rótulos, estados e conclusões costumam se contradizer.
+
+
+## Receitas de mecanismo (kit: node, edge, packet, queue)
+
+Modelo em `examples/fluxo.html`. Todas as funções são puras: mesmo estado e tempo, mesmo quadro.
+
+```js
+const S = (t, a, b) => M.segment(t, a, b, M.linear);   // progresso 0→1 de a até b segundos
+// partes nomeadas
+K.node({ x, y, w: 180, title: 'API', sub: 'recebe e responde', glow: acting ? 1 : 0, tone: 'accent' })
+K.node({ x, y, w: 180, title: 'Fila', sub: n ? `${n} pedidos` : 'vazia', tone: 'warm' })
+// conexão que se desenha e, depois de pronta, mostra o sentido do fluxo
+K.edge({ from, to, p: S(t, .1, .9), bend: 0, flow: t, label: 'POST /pedidos' })
+// a coisa que viaja, com o conteúdo verdadeiro; para antes de cobrir o nome da parte
+K.packet({ from: a, to: b, p: S(t, .15, 1.1), label: '#42', tone: 'warm' })
+// buffer que enche um item por vez (filled fracionário cresce o último)
+K.queue({ x, y, slots: 6, filled: 2.4, label: 'fila' })
+```
+
+Receitas:
+- **Requisição → resposta**: `edge` desenha a ida, `packet` viaja, a parte de destino acende quando `p ≥ 1`, volta um `packet` verde com o código de status.
+- **Fila**: o pacote chega, `queue.filled` sobe 1; o worker acende e `filled` desce; o contador no `node` acompanha.
+- **Fan-out**: um `packet` por destino, saindo no mesmo instante (`stagger` de 80 ms), cada um por sua `edge`.
+- **Camadas** (cache, gateway): o pacote passa por uma `node` que acende e muda de rótulo (“miss” → “hit”) antes de seguir.
+- **Dados que se transformam**: o `packet` troca de rótulo e cor ao passar por uma parte (pedido → resultado).
+- Legendas de aresta ficam abaixo da linha; o pacote passa por cima da linha, nunca de rótulos.

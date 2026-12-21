@@ -188,7 +188,7 @@ const arvore = {
       const name = `<text x="${cx}" y="${cy}" opacity="${e.opacity.toFixed(3)}" font-size="${nm.size}" font-weight="760" text-anchor="middle" dominant-baseline="central" data-qa-text="nome">${parts.map((p, i) => `<tspan fill="${tone(i)}">${p}</tspan>`).join('<tspan fill="var(--muted)">.</tspan>')}</text>`;
       const arrowO = state.step === 0 ? M.enter(t0, .3, .5).opacity : 0, ay = cy + nm.size * .95;
       const arrow = `<g opacity="${arrowO.toFixed(3)}"><line x1="${cx + hw}" y1="${ay}" x2="${cx - hw + 10}" y2="${ay}" stroke="var(--warm)" stroke-width="4" stroke-linecap="round"/><path d="M${cx - hw} ${ay} l18 -11 v22 z" fill="var(--warm)"/>
-        <text class="lab" x="${cx}" y="${ay + nm.size * .8}" font-size="${L.label + 4}" text-anchor="middle" data-qa-text="sentido">lido da direita para a esquerda</text></g>`;
+        <text class="lab" x="${cx}" y="${ay + nm.size * .8}" font-size="${L.label + 4}" text-anchor="middle" data-qa-text="sentido">← sentido da leitura</text></g>`;
       const order = ['raiz', 'org', 'br', 'com', 'gov', 'combr', 'loja', 'padaria'];
       const appear = id => M.enter(t1, .5 + order.indexOf(id) * .15, .5);
       const onPath = id => PATH.includes(id);

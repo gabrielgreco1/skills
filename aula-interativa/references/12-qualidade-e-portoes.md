@@ -12,13 +12,13 @@ Dê a nota olhando o storyboard e o roteiro, não a intenção. Registre as nota
 | **Caso único** | Exemplo muda a cada tela | Um caso principal com desvios | O mesmo caso, com os mesmos nomes e números, do gancho ao fechamento; a prática troca o caso de propósito |
 | **Clareza por tela** | Várias ideias por tela | Uma ideia, mas exige ler muito | Em 3 s dá para dizer a ideia; um foco por vez |
 | **Texto** | Texto espalhado em muitos estilos, rodapés, citações | Arrumado, mas genérico ou repetido | Frases concretas e causais; aprofundamento num bloco só quando ajuda; uma voz tipográfica ([escrita](11-escrita.md)) |
-| **Calma visual** | Muitos tamanhos, cores e lugares de texto | Escala respeitada, mas um ou outro elemento solto | No máximo 4 degraus de tamanho, poucas cores com papel, uma região de texto, rótulos colados aos objetos |
+| **Calma visual** | Muitos tamanhos, cores e lugares de texto; frase em cima e embaixo | Escala respeitada, mas um ou outro elemento solto ou rótulo que repete a frase | No máximo 4 degraus de tamanho, poucas cores com papel, **uma voz por passo**, rótulos de 1–3 palavras colados aos objetos |
 | **Termos** | Jargão sem definição | Definidos, mas em bloco | Um termo por passo, com desenho, antes do uso; nome estável |
 | **Mecanismo** | Desenho estático com botão de play | Movimento sem causa clara | Um evento causal por passo, contador ou estado, rastro visível |
 | **Prova real** | Nenhuma | Mock genérico ou não verificado | Ferramenta, dado ou fonte primária reproduz o mecanismo, com formato verificado |
 | **Prática** | Nenhuma ou decoreba | Pergunta com feedback “certo/errado” | Contexto novo, distratores plausíveis, feedback que nomeia o erro; tipos variados |
 | **Visual** | Desalinhado, pequeno, vazio | Limpo mas pálido ou com buracos | Desenho ocupa a cena, hierarquia nítida, paleta com papéis, parece produto acabado |
-| **Movimento** | Nenhum ou decorativo | Funciona mas brusco ou lento | Entradas calmas, deslocamentos com significado, foco acompanhado, para no fim |
+| **Movimento** | Nenhum, decorativo, ou fade de caixas genéricas (nota máxima 2) | Funciona mas não mostra o objeto real do assunto (3) | A coisa real, com seu nome, viaja entre partes nomeadas e muda o estado; cobrindo a frase, o movimento ainda conta o que houve; entradas calmas, foco acompanhado, para no fim ([motion §0](05-motion.md)) |
 | **Celular** | Ilegível | Legível com rolagem e cortes | Recomposto, legível, sem rolar para ver o essencial |
 | **Honestidade** | Simulação como real, números incoerentes | Rotulado mas com incoerências | Tudo rotulado, números coerentes, simplificações ditas no ponto onde importam |
 

@@ -17,6 +17,19 @@
       y: u ** 3 * a.y + 3 * u ** 2 * p * b.y + 3 * u * p ** 2 * c.y + p ** 3 * d.y
     };
   }
+  // Quadratic curve between two points; `bend` pushes the middle sideways (0 = straight line).
+  function quad(a, b, bend, p) {
+    const mx = (a.x + b.x) / 2, my = (a.y + b.y) / 2, dx = b.x - a.x, dy = b.y - a.y, len = Math.hypot(dx, dy) || 1;
+    const c = { x: mx - dy / len * bend, y: my + dx / len * bend }, u = 1 - clamp(p), q = clamp(p);
+    const x = u * u * a.x + 2 * u * q * c.x + q * q * b.x, y = u * u * a.y + 2 * u * q * c.y + q * q * b.y;
+    const tx = 2 * u * (c.x - a.x) + 2 * q * (b.x - c.x), ty = 2 * u * (c.y - a.y) + 2 * q * (b.y - c.y);
+    return { x, y, angle: Math.atan2(ty, tx) * 180 / Math.PI, c };
+  }
+  function quadLength(a, b, bend, steps = 24) {
+    let total = 0, last = quad(a, b, bend, 0);
+    for (let i = 1; i <= steps; i++) { const q = quad(a, b, bend, i / steps); total += Math.hypot(q.x - last.x, q.y - last.y); last = q; }
+    return total;
+  }
   function contain(source, destination) {
     if (source.w <= 0 || source.h <= 0) throw new Error('Source must have positive dimensions');
     const scale = Math.min(destination.w / source.w, destination.h / source.h);
@@ -60,5 +73,5 @@
   function number(value, { locale = 'pt-BR', digits = 1 } = {}) {
     return new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value);
   }
-  global.LessonMotion = Object.freeze({ clamp, linear, easeInOutCubic, easeOutCubic, easeOutQuint, easeInOutQuart, spring, enter, stagger, pulse, camera, typed, lerp, segment, cubic, contain, seeded, escape, number });
+  global.LessonMotion = Object.freeze({ clamp, linear, easeInOutCubic, easeOutCubic, easeOutQuint, easeInOutQuart, spring, enter, stagger, pulse, camera, typed, lerp, segment, cubic, quad, quadLength, contain, seeded, escape, number });
 })(window);

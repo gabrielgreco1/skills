@@ -5,7 +5,7 @@
 Antes de qualquer código, escreva `work/roteiro.md` como uma tabela, uma linha por passo:
 
 ```text
-| tela | tipo     | passo     | frase da barra (até 30 palavras)                | o que aparece / muda                     |
+| tela | tipo     | passo     | voz do passo (até 30 palavras)                | o que aparece / muda                     |
 | 2    | mock     | digitar   | Uma consulta comum: buscar o pedido 42.        | terminal digita o SELECT                 |
 | 2    | mock     | plano     | “Seq Scan”: leu a tabela inteira.              | EXPLAIN; destaque em Seq Scan e Buffers  |
 | 3    | explicar | uma       | As linhas ficam juntas, em páginas.            | página enche de linhas                   |
@@ -35,7 +35,7 @@ entradas e defaults
 modelo que calcula o resultado
 estados inicial, intermediários e final
 etapas nomeadas e duração de cada transição
-frase da barra em cada passo (até 30 palavras) e, se houver, o aprofundamento (até ~5 linhas)
+voz do passo em cada passo (até 30 palavras) e, se houver, o aprofundamento (até ~5 linhas)
 movimentos e seu significado
 interação e hipóteses possíveis
 feedback e explicação

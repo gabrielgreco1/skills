@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Exemplo · Fluxo de um pedido</title>
+<link rel="stylesheet" href="../templates/player.css">
+</head><body><div id="lesson"></div>
+<script src="../templates/motion.js"></script><script src="../templates/kit.js"></script><script src="../templates/player.js"></script><script>
+/* Exemplo de movimento que PROVA o mecanismo (references/05-motion.md §0): cada passo mostra uma coisa real
+   (um pedido, com o nome verdadeiro da chamada) indo de uma parte nomeada a outra, e a parte que age acende.
+   Texto: uma frase por passo, sob o desenho; os rótulos do desenho são só nomes (1–2 palavras). */
+const M = LessonMotion, K = LessonKit;
+const NH = 100, seg = (t, a, b) => M.segment(t, a, b, M.linear);
+// Two compositions of the SAME model: wide (desktop) and tall (phone). Only the coordinates differ.
+const LAYOUT = {
+  wide: { nw: 180, box: { w: 968, h: 360, view: '-14 -12 968 360' }, P: { cliente: [0, 30], api: [380, 30], fila: [380, 230], worker: [760, 230], banco: [760, 30] } },
+  tall: { nw: 160, box: { w: 480, h: 540, view: '-14 -12 480 540' }, P: { cliente: [0, 0], api: [0, 220], fila: [0, 440], worker: [280, 440], banco: [280, 220] } }
+};
+// The edge between two parts leaves from the facing sides (dominant axis); `shift` slides it sideways to separate a reply from a request.
+function leg(L, a, b, shift = 0) {
+  const [ax, ay] = L.P[a], [bx, by] = L.P[b], hw = L.nw / 2, hh = NH / 2, ca = { x: ax + hw, y: ay + hh }, cb = { x: bx + hw, y: by + hh };
+  const horizontal = Math.abs(cb.x - ca.x) > Math.abs(cb.y - ca.y), sx = Math.sign(cb.x - ca.x), sy = Math.sign(cb.y - ca.y);
+  return horizontal
+    ? { from: { x: ca.x + sx * hw, y: ca.y + shift }, to: { x: cb.x - sx * hw, y: cb.y + shift }, horizontal }
+    : { from: { x: ca.x + shift, y: ca.y + sy * hh }, to: { x: cb.x + shift, y: cb.y - sy * hh }, horizontal };
+}
+// A packet travels between the edges of two parts but stops short of the labels: shorten both ends.
+function pk(l, o) {
+  const half = l.horizontal ? (28 + o.label.length * 10.5) / 2 + 10 : 26, len = Math.hypot(l.to.x - l.from.x, l.to.y - l.from.y) || 1;
+  const ux = (l.to.x - l.from.x) / len, uy = (l.to.y - l.from.y) / len;
+  return K.packet({ from: { x: l.from.x + ux * half, y: l.from.y + uy * half }, to: { x: l.to.x - ux * half, y: l.to.y - uy * half }, ...o });
+}
+
+function scene(L, k, t) {
+  const now = i => k === i, done = i => k > i;
+  const a1 = now(0) ? seg(t, .15, 1.1) : 1;                       // cliente → API
+  const a2 = k < 1 ? 0 : now(1) ? seg(t, .15, 1.0) : 1;           // API → fila
+  const ack = k < 1 ? 0 : now(1) ? seg(t, .9, 1.7) : 1;           // API → cliente (resposta)
+  const a3 = k < 2 ? 0 : now(2) ? seg(t, .15, 1.1) : 1;           // fila → worker
+  const a4 = k < 3 ? 0 : now(3) ? seg(t, .15, 1.0) : 1;           // worker → banco
+  const queued = k < 1 ? 0 : k === 1 ? M.segment(t, .9, 1.3, M.easeOutCubic) : k === 2 ? 1 - M.segment(t, .9, 1.1) : 0;
+  const e = i => M.enter(k === 0 ? t : 9, .05 + i * .1, .5);
+  const [cA, cB, cC, cD] = [leg(L, 'cliente', 'api'), leg(L, 'api', 'fila'), leg(L, 'fila', 'worker'), leg(L, 'worker', 'banco')];
+  const node = (id, o) => K.node({ w: L.nw, x: L.P[id][0], y: L.P[id][1], ...o });
+  return K.edge({ ...cA, p: 1, label: L === LAYOUT.wide ? 'POST /pedidos' : '' }) + K.edge({ ...cB, p: k >= 1 ? 1 : 0 }) +
+    K.edge({ ...cC, p: k >= 2 ? 1 : 0 }) + K.edge({ ...cD, p: k >= 3 ? 1 : 0 }) +
+    node('cliente', { title: 'Cliente', enter: e(0), glow: now(0) && a1 < 1 ? 1 : 0 }) +
+    node('api', { title: 'API', sub: 'recebe e responde', enter: e(1), glow: now(0) && a1 >= 1 || now(1) && ack < 1 ? 1 : 0 }) +
+    node('fila', { title: 'Fila', sub: queued ? '1 pedido' : 'vazia', enter: e(2), glow: now(1) && a2 >= 1 ? 1 : 0, tone: 'warm' }) +
+    node('worker', { title: 'Worker', sub: 'trabalho pesado', enter: e(3), glow: now(2) && a3 >= 1 || now(3) && a4 < 1 ? 1 : 0, tone: 'good' }) +
+    node('banco', { title: 'Banco', sub: done(2) || now(3) && a4 >= 1 ? '1 linha gravada' : 'sem linhas', enter: e(4), glow: now(3) && a4 >= 1 ? 1 : 0, tone: 'good' }) +
+    (now(0) ? pk(cA, { p: a1, label: 'POST' }) : '') +
+    (now(1) ? pk(cB, { p: a2, label: '#42' }) : '') +
+    (now(1) ? (() => { const r = leg(L, 'api', 'cliente', 26); return pk(r, { bend: 30, p: ack, label: '202', tone: 'good' }); })() : '') +
+    (now(2) ? pk(cC, { p: a3, label: '#42' }) : '') +
+    (now(3) ? pk(cD, { p: a4, label: 'ok', tone: 'good' }) : '');
+}
+
+const fluxo = {
+  id: 'fluxo', kind: 'diagrama', kicker: 'O mecanismo', title: 'Como um pedido vira resultado',
+  steps: [
+    { id: 'chega', label: 'O cliente envia o pedido e a API o recebe.', duration: 1.6 },
+    { id: 'enfileira', label: 'A API não espera o trabalho: coloca o pedido na fila e já responde “aceito”.', duration: 1.8 },
+    { id: 'trabalha', label: 'Um worker pega o pedido da fila e faz o trabalho pesado.', duration: 1.8 },
+    { id: 'grava', label: 'O resultado é gravado no banco; o pedido some da fila.', duration: 1.6 }
+  ],
+  render({ state, time }) {
+    // The same state drives both compositions; CSS shows one of them (phones get the tall one).
+    return { html: K.diagram(scene(LAYOUT.wide, state.step, time), { ...LAYOUT.wide.box, narrow: { body: scene(LAYOUT.tall, state.step, time), ...LAYOUT.tall.box } }) };
+  }
+};
+window.lesson = LessonPlayer.create({ root: '#lesson', title: 'Exemplo · Fluxo de um pedido', lang: 'pt-BR', slides: [fluxo] });
+</script></body></html>

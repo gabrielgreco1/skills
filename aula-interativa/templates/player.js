@@ -35,9 +35,10 @@
 <header class="lp-top"><p class="lp-course">${esc(title)}</p><nav class="lp-progress" data-player="index" aria-label="${t.index}"></nav><button class="lp-ghost" data-command="sources" aria-expanded="false">${t.sources}</button></header>
 <main class="lp-stage"><div class="lp-head"><p class="lp-kicker" data-player="chapter"></p><h1 data-player="title" data-qa-text="lesson-title"></h1></div>
 <section class="lp-scene" data-player="scene" data-qa-boundary="scene" aria-live="off"></section>
+<p class="lp-voice" data-player="caption" aria-live="polite"></p>
 <section class="lp-inputs" data-player="inputs"></section></main>
 <footer class="lp-bar"><button class="lp-ghost lp-back" data-command="back">← ${t.back}</button>
-<div class="lp-narration"><p data-player="caption" aria-live="polite"></p><div class="lp-dots" data-player="steps" aria-hidden="true"></div></div>
+<div class="lp-narration"><div class="lp-dots" data-player="steps" aria-hidden="true"></div></div>
 <button class="lp-ghost lp-replay" data-command="replay" aria-label="${t.replay}" title="${t.replay}">↺</button>
 <div class="lp-go"><button class="lp-primary" data-command="continue" data-player="continue"></button><span class="lp-keys">${t.keys}</span></div></footer>
 <aside class="lp-drawer" data-player="drawer" hidden><div class="lp-drawer-head"><h2>${t.sources}</h2><button class="lp-ghost" data-command="sources">${t.close}</button></div><div data-player="sources"></div></aside></div>`;
@@ -85,6 +86,9 @@
       $('scene').innerHTML = typeof output === 'string' ? output : output.html;
       $('scene').querySelectorAll('[data-qa-scroll]').forEach((e, i) => { if (scrolled[i]) [e.scrollLeft, e.scrollTop] = scrolled[i]; });
       renderedSlide = state.slide;
+      // One voice per step: the sentence lives under the drawing, unless the scene carries its own text
+      // (split / hero / question mark themselves data-voice="scene"), in which case the bar sentence is hidden.
+      root.querySelector('.lp').dataset.voice = $('scene').querySelector('[data-voice="scene"]') ? 'scene' : 'bar';
       const caption = typeof output === 'string' ? step.label : output.caption ?? step.label;
       // Do not announce animated numeric changes dozens of times per second.
       if ($('caption').textContent !== caption) $('caption').textContent = caption;

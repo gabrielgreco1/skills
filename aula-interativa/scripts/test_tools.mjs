@@ -68,6 +68,12 @@ try {
   const wordyOut = join(scratch, 'wordy-qa');
   assert.notEqual(run('capture.mjs', [wordyPath, '--out', wordyOut, '--slides', 'transferencia', '--steps', 'inicial', '--scenarios', 'default', ...channel]).status, 0);
   assert(JSON.parse(await readFile(join(wordyOut, 'manifest.json'), 'utf8')).frames[0].layout.problems.some(p => p.code === 'TITLE_TOO_LONG'), 'Long titles must be reported'); checks++;
+  // One voice per step: prose inside the scene plus the sentence under the drawing is a defect.
+  const twoVoicesPath = join(scratch, 'two-voices.html');
+  await writeFile(twoVoicesPath, original.replace('return { html: K.diagram(body, { w: 800, h: 490,', 'return { html: \'<p class="sc-say">Texto concorrente dentro da cena</p>\' + K.diagram(body, { w: 800, h: 490,'));
+  const twoVoicesOut = join(scratch, 'two-voices-qa');
+  assert.notEqual(run('capture.mjs', [twoVoicesPath, '--out', twoVoicesOut, '--slides', 'transferencia', '--steps', 'inicial', '--scenarios', 'default', ...channel]).status, 0);
+  assert(JSON.parse(await readFile(join(twoVoicesOut, 'manifest.json'), 'utf8')).frames[0].layout.problems.some(p => p.code === 'TEXT_COMPETES'), 'Prose in the scene and under the drawing must be reported'); checks++;
   // Visual calm is enforced: five unrelated text sizes in one scene fail the capture.
   const noisyPath = join(scratch, 'noisy.html');
   const noise = [12, 20, 34, 56, 90].map((size, i) => `<text x="${i * 120}" y="30" font-size="${size}">ruído</text>`).join('');

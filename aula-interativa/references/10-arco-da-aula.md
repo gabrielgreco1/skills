@@ -74,7 +74,7 @@ O mecanismo é onde a aula ensina de verdade. Siga esta forma:
 3. **Marca de atenção única:** só o elemento envolvido no evento recebe a cor de atenção.
 4. **Rastro:** o que já aconteceu deixa um traço discreto (nota, aresta tracejada, contador). O aluno lê a história inteira no último passo.
 5. **Contador ou estado:** um número que mede o que importa (perguntas feitas, páginas lidas, saldo). Ele muda no instante do evento.
-6. **Frase causal:** a frase da barra diz a causa e o efeito do evento, com sujeito e verbo: “A raiz não sabe o número, mas indica: pergunte aos servidores do .br.”
+6. **Frase causal:** a voz do passo diz a causa e o efeito do evento, com sujeito e verbo: “A raiz não sabe o número, mas indica: pergunte aos servidores do .br.”
 7. **Fim com síntese:** o último passo resume em números: “Foram 3 perguntas; agora o site pode ser chamado.”
 
 ## 5. Anatomia de uma boa prática
@@ -120,3 +120,12 @@ Se o caso único for sintético, ancore-o num caso real: “o motor desta aula t
 | “O desenho é bonito mas é só um desenho” | Falta prova real | Mock da ferramenta, dado ou fonte reproduzindo o mecanismo |
 | A prática é decoreba | Mesmo caso da aula | Troque o caso, mantenha a regra |
 | O fim não fecha | Resumo genérico | Volte ao gancho com o que o aluno agora sabe |
+
+
+## Tom e público: ajuste o gancho
+
+- **Aprendiz técnico** (engenheiro, analista, quem vai operar o sistema): abra direto no mecanismo. O gancho é um fato ou problema concreto do sistema (“um pedido de 20 s não pode segurar a API”), sem personagem, cenário nem “você clica em…”. Nada de historinha.
+- **Leigo ou curioso**: a situação cotidiana do arco continua valendo.
+- Na dúvida, infira do pedido (cargo, ferramenta, “como funciona”) e não pergunte. Se a pessoa diz “só pra usar agora no meu PC”, não revise o celular.
+- **Série**: se o pedido é geral, ofereça a versão técnica depois (geral → técnica) e mantenha o mesmo caso e os mesmos nomes. Aula técnica define cada componente quando ele aparece (o que é, o que poderia ser no lugar, por que está ali) e traz um mapa explícito de camadas ou filas quando há mais de uma; fecha com o que ficou de fora e onde seguir.
+- **Passo atrás**: uma aula longa tem uma tela de mapa (“onde estou, o que já vi”) para quem se perdeu.

@@ -23,7 +23,7 @@ O título diz a ideia da tela, como afirmação ou pergunta que a tela responde.
 
 ## 3. Frases de passo (1–2 frases, até 30 palavras)
 
-A frase da barra diz **o que olhar** ou **o que acabou de acontecer**, com causa e efeito quando houver. Ela não repete o título e não descreve a interface.
+A voz do passo diz **o que olhar** ou **o que acabou de acontecer**, com causa e efeito quando houver. Ela não repete o título e não descreve a interface.
 
 Padrões que funcionam:
 
@@ -67,7 +67,7 @@ Quando o assunto pede mais do que uma frase, escreva um bloco de até ~5 linhas 
 - 1–4 palavras. Substantivo ou verbo curto: “indica o .br”, “3 perguntas”, “TTL 5 min”.
 - Rótulo encostado no objeto; mesma cor do objeto ou neutra.
 - Números com unidade. Mesmo arredondamento em toda a aula.
-- Nada de frases completas em rótulos; a frase está na barra.
+- Nada de frases completas em rótulos; a frase é a voz do passo.
 
 ## 6. Termos novos
 
@@ -103,7 +103,7 @@ Afirmações gerais (“todo motor de 4 tempos dá uma explosão a cada duas vol
 
 ## 10. Teste de leitura em voz alta
 
-Leia só as frases da barra, em ordem, em voz alta. Elas devem:
+Leia só as vozes dos passos, em ordem, em voz alta. Elas devem:
 
 - Contar a aula inteira como uma história, sem precisar das imagens para fazer sentido geral.
 - Nunca usar um termo antes de defini-lo.

@@ -74,6 +74,24 @@ export function layoutCheck({ minFont = 11, budget = { title: 12, caption: 30, s
   const title = document.querySelector('[data-player="title"]'), caption = document.querySelector('[data-player="caption"]');
   if (title && words(title.textContent) > budget.title) problems.push({ code: 'TITLE_TOO_LONG', words: words(title.textContent), max: budget.title });
   if (caption && words(caption.textContent) > budget.caption) problems.push({ code: 'CAPTION_TOO_LONG', words: words(caption.textContent), max: budget.caption });
+  // One voice per step (references/00-experiencia-do-aluno.md §3): the sentence lives in ONE place. Either the line under the
+  // drawing, or the scene's own text column (data-voice="scene" hides the line). Prose in both, a title that says the
+  // same thing, or a label that repeats the sentence is a defect: the learner cannot tell which to read.
+  const norm = t => (t.toLowerCase().match(/[\p{L}\p{N}]+/gu) || []).filter(w => w.length >= 4); // short words are glue, not content
+  const shares = (a, set) => a.length >= 4 && a.filter(w => set.has(w)).length / a.length >= .8;
+  if (scene) {
+    const voice = caption && caption.checkVisibility() && caption.textContent.trim() ? caption : null;
+    const prose = [...scene.querySelectorAll('.sc-say,.sc-sub,.sc-read,.sc-feedback')].filter(e => visible(e) && !e.closest('.mock,.mock-app,[data-qa-mock]'));
+    if (voice && prose.length) problems.push({ code: 'TEXT_COMPETES', detail: 'frase na cena e frase sob o desenho ao mesmo tempo: deixe uma só' });
+    if (voice) {
+      const vw = new Set(norm(voice.textContent));
+      for (const e of scene.querySelectorAll('[data-qa-text]')) if (visible(e) && !e.closest('.mock,.mock-app,[data-qa-mock]') && shares(norm(e.textContent), vw)) problems.push({ code: 'TEXT_REPEATS', element: e.dataset.qaText, detail: 'o rótulo repete a frase sob o desenho' });
+      if (title && shares(norm(title.textContent), vw)) problems.push({ code: 'TITLE_REPEATS_VOICE', detail: 'o cabeçalho diz o mesmo que a frase sob o desenho' });
+    }
+    // Distinct words-as-labels in the drawing (numbers and units do not count): past ~14 the eye has nowhere to land.
+    const labels = new Set([...scene.querySelectorAll('svg text')].filter(e => visible(e) && !e.closest('[data-qa-mock],[aria-hidden="true"]') && /\p{L}{3}/u.test(e.textContent)).map(e => e.textContent.trim()));
+    if (labels.size > (budget.labels ?? 14)) problems.push({ code: 'TOO_MANY_LABELS', count: labels.size, max: budget.labels ?? 14 });
+  }
   if (scene) {
     // Count only text actually painted: hidden alternatives (wide/narrow drawings) and not-yet-entered text are skipped.
     let n = 0;

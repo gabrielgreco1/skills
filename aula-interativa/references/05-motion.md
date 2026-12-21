@@ -1,5 +1,28 @@
 # Motion: especificação e construção das transições
 
+## 0. Movimento que prova o mecanismo (a régua de qualidade)
+
+Animação “barata” é a que não tem relação com o assunto: caixas genéricas que entram com fade, um pulso decorativo, setas que aparecem inteiras. O aluno vê movimento e não aprende nada com ele. A régua desta skill: **se tapar a frase do passo, o movimento sozinho ainda conta o que aconteceu**.
+
+Para cada passo, escreva antes de desenhar (coluna “o que se move” do roteiro):
+
+```text
+o que viaja         → a coisa real, com o nome verdadeiro (pedido #42, a linha do banco, o pacote DNS)
+de onde → para onde → partes nomeadas do sistema, com direção
+o que muda          → o estado que o movimento causa (contador, “vazia → 1 pedido”, cor, acende/apaga)
+quem age            → a parte que acende enquanto age (glow); as outras ficam neutras
+ordem               → no máximo um evento causal por passo
+```
+
+Regras:
+- Objetos reais, nunca formas genéricas: componentes com nome (`LessonKit.node`), conexões com direção que se desenham (`edge`), a coisa que viaja carrega seu conteúdo real (`packet`), filas e buffers que enchem e esvaziam (`queue`). Veja `examples/fluxo.html`.
+- Todo deslocamento segue o caminho da conexão (curva ou reta), com ease-in-out, saída com pequeno pop e chegada com pulso; rastro leve só enquanto viaja.
+- O estado muda **por causa** do movimento: o contador sobe quando o pacote chega, não antes. Texto e desenho derivam do mesmo modelo.
+- Proibido como única animação do passo: fade-in de caixas, pulso sem causa, setas que surgem prontas, “brilho” decorativo. Entradas calmas servem para apresentar as partes uma vez, no primeiro passo; depois os passos são movimento causal.
+- Um passo, um evento. Dois eventos viram dois passos, cada um com sua frase.
+- Marque o que o olho deve seguir (`data-qa-focal`) e use câmera quando o desenho passar de ~8 partes.
+- Revise os frames de movimento em tamanho real e reprove qualquer cena que pareça “diagrama de slide com fade”.
+
 ## 1. Atribuir significado ao movimento
 
 Antes de escolher uma curva, escreva o que a mudança visual significa. O aluno deve conseguir apontar a causa e a consequência na cena.
@@ -131,7 +154,7 @@ Anotações numéricas precisam de largura reservada, unidades e arredondamento 
 
 Foco visual e estado são camadas diferentes. Uma borda azul para “elemento em foco” não pode ser confundida com a cor que significa “executando”. Mostre o estado em texto quando necessário.
 
-A frase do passo (barra inferior) deve acompanhar o que está acontecendo. Há três estratégias:
+A voz do passo (sob o desenho) deve acompanhar o que está acontecendo. Há três estratégias:
 
 - Descrição da ação contínua: “A transfere quantidade para B”.
 - Texto derivado: “Foram transferidas 4 de 10 unidades”.

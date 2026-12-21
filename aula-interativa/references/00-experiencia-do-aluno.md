@@ -13,8 +13,8 @@ Os princípios abaixo vêm da pesquisa em aprendizagem multimídia (Mayer) e em 
 | Sinalização | O olho precisa saber onde ir | Um destaque por vez (cor de atenção); o resto em tom neutro |
 | Segmentação | O aluno controla o ritmo | Cada clique em Continuar mostra um passo e para |
 | Pré-treino | Termos novos antes do mecanismo | Defina “página”, “folha”, “token” numa tela própria, com desenho |
-| Contiguidade | Texto perto do que ele explica | Rótulos dentro do desenho; frase da etapa logo abaixo da cena |
-| Redundância | Ler o mesmo texto duas vezes cansa | A frase da barra não repete o título nem um parágrafo da cena |
+| Contiguidade | Texto perto do que ele explica | Rótulos dentro do desenho; a frase do passo colada sob a cena, grande |
+| Redundância | Ler o mesmo texto duas vezes cansa | Uma voz por passo; o cabeçalho é rótulo; o rótulo do desenho não repete a frase |
 | Exemplo resolvido → prática | Primeiro ver resolver, depois resolver | Mecanismo guiado antes de qualquer pergunta |
 | Recuperação | Lembrar fortalece | Perguntas com escolha e feedback que explica a causa |
 | Concreto → abstrato | Situação real antes do modelo | Mostre a ferramenta/caso real (mock) antes do diagrama |
@@ -49,11 +49,21 @@ Toda a aula usa **uma família** (mais o mono, só para código e terminal) e um
 
 Cores de texto: tinta (`--ink`), secundária (`--muted`), a cor do assunto só para **termos** (`sc-term`) e a cor de atenção só para o **que está acontecendo agora**. Nada além disso em texto. Peso: regular para corpo, semibold para destaque e rótulos; não misture três pesos.
 
-### Um lugar para o texto
+### Uma voz por passo (a regra que mais foi violada)
 
-- Cada tela tem **uma região de texto**: a coluna de texto do `split`, o centro do `hero`/pergunta, ou nenhuma (diagrama puro com rótulos). Não espalhe frases pelos cantos do desenho.
-- Rótulos de 1–4 palavras ficam colados no objeto que nomeiam, todos no mesmo tamanho.
-- A frase do passo fica sempre na barra; ela guia (“o que olhar agora”) e não repete o texto da cena.
+O aluno nunca pode ter duas frases competindo, uma em cima e outra embaixo, sem saber qual ler. Cada passo tem **uma única voz**, que mora em **um único lugar**:
+
+| Tela | Onde mora a voz | O que o resto da tela mostra |
+|---|---|---|
+| `diagrama`, `mock`, `abertura` com desenho | A frase sob o desenho (`.lp-voice`), grande, sempre no mesmo lugar | Só desenho, mock e rótulos de 1–3 palavras colados nos objetos |
+| `explicar`, `hero`, pergunta da `pratica` | A coluna ou o centro da própria cena (`data-voice="scene"`; o kit já marca). A frase sob o desenho some | Desenho e rótulos |
+| `resumo` | A frase sob o desenho; os cartões são itens, não frases de aula | Cartões curtos |
+
+- O cabeçalho (capítulo · título) é um **rótulo** pequeno e discreto, nunca uma frase de explicação. Não pode repetir a voz.
+- Rótulo do desenho nomeia a coisa (“Fila”, “Worker”); não explica e não repete a frase. No máximo ~14 rótulos de palavra por desenho; mais que isso o olho não tem onde pousar.
+- Texto fixo acima e embaixo ao mesmo tempo é defeito, mesmo quando cada um está “correto”. O mesmo vale para informação no meio, nas laterais e no rodapé.
+- A captura acusa `TEXT_COMPETES` (frase na cena e sob o desenho), `TEXT_REPEATS` (rótulo repete a voz), `TITLE_REPEATS_VOICE` e `TOO_MANY_LABELS`.
+- Teste de aceitação por tela: cubra a voz com a mão; o desenho sozinho repete alguma coisa? Cubra o desenho; a voz repete rótulos? Se sim, corte um dos dois.
 
 ### Quanto texto
 
@@ -61,14 +71,14 @@ Cores de texto: tinta (`--ink`), secundária (`--muted`), a cor do assunto só p
 |---|---|---|
 | Título | até 12 palavras | Afirma a ideia ou faz a pergunta da tela |
 | Kicker | até 4 palavras | Capítulo ou tipo: “Na prática”, “Sua vez” |
-| Frase do passo (barra) | 1–2 frases, até 30 palavras | Diz o que olhar ou o que acabou de acontecer |
+| Voz do passo (sob o desenho) | 1–2 frases, até 30 palavras | Diz o que olhar ou o que acabou de acontecer |
 | Aprofundamento (`read`) | até ~5 linhas (~90 palavras) | Quando o assunto pede mais explicação; mesmo estilo e lugar em toda a aula |
 | Texto total pintado na cena | até ~120 palavras (prática 140, resumo 80) | Acima disso a tela vira página de livro: divida |
 | Mocks | livres | São evidência com aparência própria; marque mocks próprios com `data-qa-mock` |
 
 A captura acusa `TYPE_SIZES` (mais de 4 degraus de tamanho na cena), `TEXT_COLORS` (mais de 4 cores de texto), `FONT_FAMILIES` (mais de uma família fora do mono), `TEXT_WALL`, `TITLE_TOO_LONG` e `CAPTION_TOO_LONG`. Profundidade pode vir de telas com aprofundamento **e** de mais telas e passos; nunca de telas desarrumadas.
 
-Proibido na tela: citação de fonte, nota de versão em rodapé, “Fonte: …”, número de seção de documentação, legenda que repete a frase da barra. Fontes ficam no painel **Fontes** (`sources` por tela). Rótulos obrigatórios de honestidade (“simulação”, “valores ilustrativos”) entram como um selo curto dentro do mock ou desenho.
+Proibido na tela: citação de fonte, nota de versão em rodapé, “Fonte: …”, número de seção de documentação, legenda ou rótulo que repete a voz do passo. Fontes ficam no painel **Fontes** (`sources` por tela). Rótulos obrigatórios de honestidade (“simulação”, “valores ilustrativos”) entram como um selo curto dentro do mock ou desenho.
 
 ## 4. Tipos de tela e ritmo
 
@@ -130,10 +140,10 @@ Para cada tela do storyboard (`scripts/storyboard.mjs`):
 
 1. Em 3 segundos dá para dizer qual é a ideia da tela?
 2. Há um único lugar óbvio para olhar?
-3. O texto está num lugar só, numa escala de no máximo quatro tamanhos e poucas cores? Algum texto é decorativo ou repetido? Remova.
+3. Há **uma só voz** (um lugar de frase), numa escala de no máximo quatro tamanhos e poucas cores? Cobrindo a voz, o desenho repete algo? Cobrindo o desenho, a voz repete rótulos? Algum texto é decorativo ou repetido? Remova.
 4. Algum termo aparece antes de ser definido?
 5. O desenho ocupa a cena, sem buracos?
-6. A frase da barra diz o que olhar ou o que mudou, sem repetir o título?
+6. A voz do passo diz o que olhar ou o que mudou, sem repetir o título?
 7. O que fazer agora está claro (Continuar, escolher, arrastar)?
 8. A tela é bonita o bastante para alguém querer continuar?
 

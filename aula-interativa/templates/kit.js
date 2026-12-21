@@ -23,11 +23,11 @@
   // Copy on the left, visual on the right: the screen's single text region. `say` is the idea in one sentence;
   // `sub` a short complement; `read` an optional deeper explanation (up to ~5 lines) in the body style.
   function split({ say, sub = '', read = '', visual, kicker = '' }) {
-    return `<div class="sc-split"><div class="sc-copy">${kicker ? `<p class="sc-label">${kicker}</p>` : ''}<p class="sc-say" data-qa-text="say">${say}</p>${sub ? `<p class="sc-sub" data-qa-text="sub">${sub}</p>` : ''}${read ? `<p class="sc-read" data-qa-text="read">${read}</p>` : ''}</div><div class="sc-visual">${visual}</div></div>`;
+    return `<div class="sc-split" data-voice="scene"><div class="sc-copy">${kicker ? `<p class="sc-label">${kicker}</p>` : ''}<p class="sc-say" data-qa-text="say">${say}</p>${sub ? `<p class="sc-sub" data-qa-text="sub">${sub}</p>` : ''}${read ? `<p class="sc-read" data-qa-text="read">${read}</p>` : ''}</div><div class="sc-visual">${visual}</div></div>`;
   }
   // One big statement or number in the middle of the screen.
   function hero({ big = '', say = '', sub = '', style = '' }) {
-    return `<div class="sc-center" style="${style}">${big ? `<p class="sc-big" data-qa-text="big">${big}</p>` : ''}${say ? `<p class="sc-say" data-qa-text="say">${say}</p>` : ''}${sub ? `<p class="sc-sub" data-qa-text="sub">${sub}</p>` : ''}</div>`;
+    return `<div class="sc-center" data-voice="scene" style="${style}">${big ? `<p class="sc-big" data-qa-text="big">${big}</p>` : ''}${say ? `<p class="sc-say" data-qa-text="say">${say}</p>` : ''}${sub ? `<p class="sc-sub" data-qa-text="sub">${sub}</p>` : ''}</div>`;
   }
 
   // Terminal mock. `script[k]` holds the lines shown during step k: earlier steps appear complete,
@@ -73,7 +73,7 @@
         // The longest feedback is laid out invisibly before the answer, so nothing moves when it appears.
         const longest = Object.values(feedback).reduce((x, y) => y.length > x.length ? y : x, '');
         const fb = state.step === 1 && a ? `<p class="sc-feedback ${a === correct ? '' : 'wrong'}" style="${f.style}" data-qa-text="feedback">${esc(feedback[a])}</p>` : `<p class="sc-feedback" style="visibility:hidden" aria-hidden="true">${esc(longest)}</p>`;
-        return { html: `<div class="sc-center"><div class="sc-question" style="${e.style}"><p class="sc-say" data-qa-text="pergunta">${esc(question)}</p>${hint ? `<p class="sc-sub" data-qa-text="dica">${esc(hint)}</p>` : ''}${fb}</div></div>`, caption: state.step === 0 || !a ? (a ? T[3] : T[2]) : a === correct ? T[4] : T[5] };
+        return { html: `<div class="sc-center"><div class="sc-question" data-voice="scene" style="${e.style}"><p class="sc-say" data-qa-text="pergunta">${esc(question)}</p>${hint ? `<p class="sc-sub" data-qa-text="dica">${esc(hint)}</p>` : ''}${fb}</div></div>`, caption: state.step === 0 || !a ? (a ? T[3] : T[2]) : a === correct ? T[4] : T[5] };
       }
     };
   }
@@ -81,5 +81,54 @@
   function cards(items, time) {
     return `<div class="sc-cards">${items.map((c, n) => `<div class="sc-card" style="${M.enter(time, .1 + n * .18, .55).style}" data-qa-text="card${n}"><b aria-hidden="true">${c.icon || ''}</b><p>${c.text}</p>${c.sub ? `<span>${c.sub}</span>` : ''}</div>`).join('')}</div>`;
   }
-  global.LessonKit = Object.freeze({ op, rise, diagram, split, hero, terminal, app, quiz, cards });
+
+  // ---- Mechanism primitives: draw the system as real parts with real directions. ---------------------------
+  // Everything below is pure SVG markup from (state, time). Coordinates are in the diagram's viewBox units.
+  // node: a named component. `glow` (0–1) lights it while it is the one acting; `value` is a live readout
+  // (a count, a status); `tone` picks the semantic colour (accent | warm | good | bad).
+  const TONES = { accent: ['var(--accent)', 'var(--accent-soft)'], warm: ['var(--warm)', 'var(--warm-soft)'], good: ['var(--good)', 'var(--good-soft)'], bad: ['var(--bad)', 'var(--bad-soft)'] };
+  function node({ x, y, w = 230, h = 100, title, sub = '', value = '', glow = 0, tone = 'accent', enter = null, qa = '' }) {
+    const [line, soft] = TONES[tone] || TONES.accent, g = M.clamp(glow), e = enter ? rise(enter) : '';
+    const cx = x + w / 2, qaT = qa ? `data-qa-text="${esc(qa)}"` : 'data-qa-text="node"';
+    return `<g ${e}>${g > .01 ? `<rect x="${x - 8 * g}" y="${y - 8 * g}" width="${w + 16 * g}" height="${h + 16 * g}" rx="${26 + 6 * g}" fill="${line}" opacity="${(.16 * g).toFixed(3)}"/>` : ''}
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="22" fill="${g > .5 ? soft : 'var(--surface)'}" stroke="${g > .01 ? line : 'var(--line)'}" stroke-width="${(2 + 1.5 * g).toFixed(2)}"/>
+      <text x="${cx}" y="${y + (sub || value ? h * .42 : h * .58)}" text-anchor="middle" font-size="26" font-weight="700" fill="var(--ink)" ${qaT}>${esc(title)}</text>
+      ${sub ? `<text x="${cx}" y="${y + h * .72}" text-anchor="middle" font-size="19" font-family="var(--mono)" fill="var(--muted)" data-qa-text="node-sub">${esc(sub)}</text>` : ''}
+      ${value !== '' ? `<text x="${x + w - 16}" y="${y + 30}" text-anchor="end" font-size="22" font-weight="700" font-family="var(--mono)" fill="${line}" data-qa-text="node-value">${esc(value)}</text>` : ''}</g>`;
+  }
+  // edge: a connection that DRAWS ON (its label sits BELOW the line so a packet never covers it) (p 0→1) with an arrowhead at its tip. When complete and `flow` (a time
+  // value) is given, small dashes travel along it in the direction of the data.
+  function edge({ from, to, p = 1, bend = 0, flow = null, tone = 'accent', dashed = false, label = '' }) {
+    const q = M.clamp(p); if (q <= 0) return '';
+    const [line] = TONES[tone] || TONES.accent, len = M.quadLength(from, to, bend), tip = M.quad(from, to, bend, q), c = tip.c;
+    const d = `M${from.x} ${from.y} Q${c.x.toFixed(1)} ${c.y.toFixed(1)} ${to.x} ${to.y}`;
+    const mid = M.quad(from, to, bend, .5);
+    const base = `<path d="${d}" fill="none" stroke="${line}" stroke-opacity=".45" stroke-width="4" stroke-linecap="round" stroke-dasharray="${dashed ? '2 12' : len.toFixed(1)}" stroke-dashoffset="${dashed ? 0 : (len * (1 - q)).toFixed(1)}"/>`;
+    const run = flow !== null && q >= 1 ? `<path d="${d}" fill="none" stroke="${line}" stroke-width="4" stroke-linecap="round" stroke-dasharray="3 22" stroke-dashoffset="${(-flow * 60).toFixed(1)}"/>` : '';
+    const head = `<path d="M-13 -9 L0 0 L-13 9" fill="none" stroke="${line}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" transform="translate(${tip.x.toFixed(1)} ${tip.y.toFixed(1)}) rotate(${tip.angle.toFixed(1)})"/>`;
+    const tag = label && q >= 1 ? `<text x="${mid.x.toFixed(1)}" y="${(mid.y + 38).toFixed(1)}" text-anchor="middle" font-size="19" font-family="var(--mono)" fill="var(--muted)" data-qa-text="edge-label">${esc(label)}</text>` : '';
+    return `<g>${base}${run}${head}${tag}</g>`;
+  }
+  // packet: the thing that travels (a request, a row, a message), labelled with its REAL content. It leaves with
+  // a small pop, follows the edge's curve with ease-in-out, leaves a fading trail and lands with a pulse.
+  function packet({ from, to, bend = 0, p, label, tone = 'warm', w = 0 }) {
+    const q = M.clamp(p); if (q <= 0 || q >= 1.0001 && p > 1.35) return '';
+    const [line, soft] = TONES[tone] || TONES.warm, width = w || 28 + String(label).length * 10.5, h = 38;
+    const one = (k, o, s) => { const pt = M.quad(from, to, bend, M.easeInOutCubic(M.clamp(q - k))); return `<rect x="${(pt.x - width / 2 * s).toFixed(1)}" y="${(pt.y - h / 2 * s).toFixed(1)}" width="${(width * s).toFixed(1)}" height="${(h * s).toFixed(1)}" rx="${(h / 2 * s).toFixed(1)}" fill="${line}" opacity="${o}"/>`; };
+    const lead = M.quad(from, to, bend, M.easeInOutCubic(q)), pop = .85 + .15 * M.spring(M.segment(q, 0, .18)) + .1 * M.pulse(q, .88, .12);
+    const trail = q < 1 ? one(.05, .14, .92) + one(.1, .07, .84) : '';
+    return `<g>${trail}<g transform="translate(${lead.x.toFixed(1)} ${lead.y.toFixed(1)}) scale(${pop.toFixed(3)})"><rect x="${-width / 2}" y="${-h / 2}" width="${width}" height="${h}" rx="${h / 2}" fill="${soft}" stroke="${line}" stroke-width="2.5"/><text y="7" text-anchor="middle" font-size="19" font-weight="650" font-family="var(--mono)" fill="var(--ink)" data-qa-text="packet" data-qa-allow-overlap="1">${esc(label)}</text></g></g>`;
+  }
+  // queue: slots that fill one by one; `filled` may be fractional (the last slot grows in). Reads as "work waiting".
+  function queue({ x, y, slots = 6, filled = 0, slotW = 54, slotH = 64, gap = 10, tone = 'warm', label = '' }) {
+    const [line, soft] = TONES[tone] || TONES.warm, total = slots * slotW + (slots - 1) * gap;
+    let out = label ? `<text x="${x + total / 2}" y="${y - 14}" text-anchor="middle" font-size="19" font-family="var(--mono)" fill="var(--muted)" data-qa-text="queue-label">${esc(label)}</text>` : '';
+    for (let i = 0; i < slots; i++) {
+      const sx = x + i * (slotW + gap), f = M.clamp(filled - i), s = M.spring(f);
+      out += `<rect x="${sx}" y="${y}" width="${slotW}" height="${slotH}" rx="12" fill="none" stroke="var(--line)" stroke-width="2.5" stroke-dasharray="${f > 0 ? 0 : '5 6'}"/>`;
+      if (f > 0) out += `<rect x="${(sx + slotW / 2 - slotW / 2 * s).toFixed(1)}" y="${(y + slotH / 2 - slotH / 2 * s).toFixed(1)}" width="${(slotW * s).toFixed(1)}" height="${(slotH * s).toFixed(1)}" rx="12" fill="${soft}" stroke="${line}" stroke-width="2.5"/>`;
+    }
+    return `<g>${out}</g>`;
+  }
+  global.LessonKit = Object.freeze({ op, rise, diagram, split, hero, terminal, app, quiz, cards, node, edge, packet, queue });
 })(window);

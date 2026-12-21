@@ -7,6 +7,10 @@ description: Produz aulas guiadas em HTML sobre qualquer assunto — telas curta
 
 Uma entrada simples deve acionar uma produção completa: uma aula que a pessoa **quer** seguir, em que sempre sabe o que olhar, o que ler e onde clicar, e ao fim consegue aplicar o conceito. Correção de conteúdo e determinismo são obrigatórios, mas não bastam: uma tela feia, cheia de texto ou confusa é um defeito com a mesma prioridade de um erro factual.
 
+Duas queixas reais definem a régua desta skill, e cada uma tem verificação mecânica:
+1. **Uma voz por passo.** Nunca um texto em cima e outro embaixo (nem no meio e nas laterais) sem o aluno saber qual ler. A frase do passo mora num lugar só; o cabeçalho é um rótulo; os rótulos do desenho nomeiam e não repetem a frase.
+2. **Movimento que prova o mecanismo.** Nada de caixas genéricas com fade. A coisa real viaja entre partes nomeadas, o estado muda por causa disso e, cobrindo a frase, o movimento ainda conta o que aconteceu ([motion §0](references/05-motion.md)).
+
 ## Entrada: somente três perguntas
 
 Reutilize respostas explícitas do pedido e da conversa. Não pergunte novamente o que já foi respondido. Se faltar idioma, pergunte-o antes das demais perguntas e traduza o restante para a resposta escolhida.
@@ -21,7 +25,7 @@ Reutilize respostas explícitas do pedido e da conversa. Não pergunte novamente
 | 2 | Mecanismo, variações, caso real resolvido, duas práticas | 18–26 |
 | 3 | Mecanismos internos, limites, operação, transferência | 30–40 |
 
-Cada tela tem uma ideia. Profundidade vem de mais telas e passos e, quando o assunto pede, de um bloco de aprofundamento bem composto; nunca de telas desarrumadas. Respeite uma quantidade exata. Profundidade não é conhecimento prévio. Se o usuário delegar, use 2. Não acrescente questionário de estética, plataforma ou áudio. Não execute a entrada quando a tarefa for editar esta skill.
+Infira do pedido, sem perguntar: o **tom** (aprendiz técnico = direto ao mecanismo, sem historinhas), a **plataforma** (se a pessoa diz que é só para o computador, não revise o celular) e o **idioma de tudo**, mocks, rótulos e feedback incluídos. Pedido geral seguido de “mais técnico” é uma série: mesmo caso e mesmos nomes. Cada tela tem uma ideia. Profundidade vem de mais telas e passos e, quando o assunto pede, de um bloco de aprofundamento bem composto; nunca de telas desarrumadas. Respeite uma quantidade exata. Profundidade não é conhecimento prévio. Se o usuário delegar, use 2. Não acrescente questionário de estética, plataforma ou áudio. Não execute a entrada quando a tarefa for editar esta skill.
 
 ## Leia antes de começar
 
@@ -31,12 +35,12 @@ Cada tela tem uma ideia. Profundidade vem de mais telas e passos e, quando o ass
 | **Sempre, antes do brief** | [Arco da aula](references/10-arco-da-aula.md) | As 7 decisões e os 8 movimentos de uma aula impecável |
 | **Sempre, antes do roteiro** | [Escrita](references/11-escrita.md) | Títulos, frases de passo, termos, feedback |
 | **Sempre, em cada portão** | [Qualidade e portões](references/12-qualidade-e-portoes.md) | Rubrica 1–5, portões P1–P5, falhas típicas de modelos |
-| **Sempre, antes de escrever código** | `examples/exemplar-dns/` e `examples/mecanismo.html` | O exemplar mostra o processo completo (brief, roteiro, fontes, aula); o mecanismo mostra a API mínima. Estude a forma, não copie o tema |
+| **Sempre, antes de escrever código** | `examples/exemplar-dns/`, `examples/mecanismo.html` e `examples/fluxo.html` | O exemplar mostra o processo completo (brief, roteiro, fontes, aula); o mecanismo, a API mínima; o fluxo, o padrão de movimento que prova o mecanismo (pedido viajando entre partes). Estude a forma, não copie o tema |
 | Depois da entrada | [Didática](references/01-didatica.md) | Objetivos, pré-requisitos, progressão |
 | Ao pesquisar | [Fontes e interfaces](references/02-fontes-e-interfaces.md) | Evidências, versões, mocks honestos |
 | Ao roteirizar | [Roteiro de telas](references/03-roteiro-de-cenas.md) | Tabela fala · imagem · tipo; passos |
 | Ao desenhar | [Direção visual](references/04-direcao-visual.md) | Tokens, blocos do kit, geometria |
-| Ao animar | [Motion](references/05-motion.md) e [Receitas](references/06-receitas-motion.md) | Tempo, easing, câmera, mocks animados |
+| Ao animar | [Motion](references/05-motion.md) (§0 primeiro) e [Receitas](references/06-receitas-motion.md) | Movimento que prova o mecanismo; `node`/`edge`/`packet`/`queue`; tempo, easing, câmera |
 | Ao implementar | [Runtime e HTML](references/07-runtime-html.md) | Player, kit, API de captura |
 | Antes de entregar | [Captura e revisão](references/08-captura-e-revisao.md) | Storyboard, frames, testes, reparos |
 | Para julgar | [Falhas e critérios](references/09-criterios-e-falhas.md) | Critérios de aceitação |
@@ -48,8 +52,8 @@ Cada tela tem uma ideia. Profundidade vem de mais telas e passos e, quando o ass
 3. **Roteirizar (portão P2).** Escreva `$WORK/roteiro.md` a partir de `templates/roteiro.md`: uma linha por passo com movimento do arco, tipo, frase e imagem; preencha as conferências; faça o teste de leitura em voz alta de [escrita](references/11-escrita.md#10-teste-de-leitura-em-voz-alta). Antes de desenhar, confira: cada termo é definido antes de ser usado; cada conceito tem um mock ou desenho; o aprofundamento, quando houver, cabe num bloco só; afirmações sobre o caso não viram regra geral; os tipos alternam. É aqui que a aula fica boa ou ruim.
 4. **Montar.** Copie a pasta `templates/` para `$WORK/source/templates/` e a aula para `$WORK/source/lesson.html`, com `<script src="templates/…">` e `<link href="templates/player.css">` (o exemplo usa `../templates/` só porque mora dentro da skill). Parta de `examples/mecanismo.html`. Monte cada tela com o kit (`LessonKit.diagram`, `split`, `hero`, `terminal`, `app`, `quiz`, `cards`) e o modelo calculado no `render`. Escolha a paleta do assunto nos tokens do `:root`; não reescreva o player.
 5. **Primeira impressão (portão P3).** Com 2–3 telas prontas, capture e veja o storyboard; acerte tipografia, paleta e desenho antes de fazer o resto.
-6. **Animar.** Use `templates/motion.js` (`enter`, `stagger`, `spring`, `pulse`, `camera`, `typed`). O movimento mostra o mecanismo; entradas são calmas; o passo termina parado.
-7. **Revisar em ciclos (portão P4).** Capture keyframes em `1440x900,390x844` e motion a 30 fps; gere o **storyboard** (desktop, celular e os cenários de erro) e leia tela por tela com o checklist de [experiência](references/00-experiencia-do-aluno.md#9-checklist-da-experiência-rode-no-storyboard); abra em tamanho real os passos com cara de problema; revise o motion pelas folhas de contato com a amostragem de [captura e revisão](references/08-captura-e-revisao.md#8-inspeção-visual-efetiva); escreva testes da própria aula (cálculos, feedback de cada alternativa, navegação) em `$WORK/test_aula.mjs`; rode `audit.mjs`. Faça a autocrítica em três papéis e dê as notas da rubrica em `$WORK/qualidade.md` ([qualidade](references/12-qualidade-e-portoes.md)). Corrija, recapture, repita até toda dimensão ter nota ≥ 4, o storyboard passar no checklist e a captura não ter problemas.
+6. **Animar.** Antes de codificar cada passo de mecanismo, preencha “o que se move” no roteiro (coisa real · de → para · o que muda · quem acende). Use `templates/motion.js` (`enter`, `stagger`, `spring`, `pulse`, `camera`, `quad`, `typed`) e as peças do kit `node`, `edge`, `packet`, `queue` (`examples/fluxo.html`). O movimento prova o mecanismo; entradas calmas só apresentam as partes; o passo termina parado.
+7. **Revisar em ciclos (portão P4).** Capture keyframes em `1440x900,390x844` (só `1440x900` se a pessoa disse que é só para o computador) e motion a 30 fps; gere o **storyboard** (desktop, celular e os cenários de erro) e leia tela por tela com o checklist de [experiência](references/00-experiencia-do-aluno.md#9-checklist-da-experiência-rode-no-storyboard); abra em tamanho real os passos com cara de problema; em cada tela cubra a voz e depois o desenho (a voz repete rótulos? o desenho repete a voz?) e, nas de mecanismo, cubra a frase e confirme que o movimento ainda conta o que aconteceu; revise o motion pelas folhas de contato com a amostragem de [captura e revisão](references/08-captura-e-revisao.md#8-inspeção-visual-efetiva); escreva testes da própria aula (cálculos, feedback de cada alternativa, navegação) em `$WORK/test_aula.mjs`; rode `audit.mjs`. Faça a autocrítica em três papéis e dê as notas da rubrica em `$WORK/qualidade.md` ([qualidade](references/12-qualidade-e-portoes.md)). Corrija, recapture, repita até toda dimensão ter nota ≥ 4, o storyboard passar no checklist e a captura não ter problemas.
 8. **Empacotar e entregar (portão P5).** `pack.mjs` gera um HTML único; abra-o no navegador do usuário, salvo pedido em contrário. Entregue só o HTML. Roteiro, capturas e relatórios ficam em `$WORK`, nunca na pasta da skill nem junto da entrega; ao fim, avise que as capturas podem ser apagadas.
 
 Não peça aprovação de roteiro ou keyframe. Decisões estéticas comuns são suas. Áudio, vídeo e 3D só entram se ajudarem o objetivo. A aula funciona sem som.
@@ -59,6 +63,8 @@ Não peça aprovação de roteiro ou keyframe. Decisões estéticas comuns são 
 **Experiência**
 - Arco completo com caso único: gancho, revelação, vocabulário, modelo, mecanismo, prova real, prática e fechamento.
 - Uma ação principal (Continuar), sempre no mesmo lugar; o aluno nunca precisa de pausar, reproduzir ou reiniciar.
+- **Uma voz por passo, num lugar só**: a frase sob o desenho (ou a coluna da própria cena em `explicar`/`hero`/pergunta, e então a frase sob o desenho some). O cabeçalho é rótulo, não frase. Rótulo do desenho tem 1–3 palavras, não repete a voz, e há no máximo ~14 por desenho. A captura reprova `TEXT_COMPETES`, `TEXT_REPEATS`, `TITLE_REPEATS_VOICE` e `TOO_MANY_LABELS`.
+- Movimento com significado: cada passo de mecanismo mostra uma coisa real indo de uma parte nomeada a outra e o estado mudando por causa disso; fade de caixas genéricas não conta como animação.
 - Uma ideia por tela e uma frase-guia por passo. Texto longo é permitido num bloco de aprofundamento; poluição visual não: uma família, no máximo 4 tamanhos de texto por tela, poucas cores com papel, uma região de texto. Nenhuma fonte, citação ou nota de versão na tela: fontes vão em `sources` e aparecem no painel Fontes.
 - Todo termo técnico é definido (com desenho) antes de ser usado.
 - O desenho ocupa a cena; no desktop a tela cabe em 1440×900 sem rolar; texto ≥ 11 px renderizado em todo viewport revisado.
